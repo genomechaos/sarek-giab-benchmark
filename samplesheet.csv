@@ -1,0 +1,2 @@
+patient,sample,lane,fastq_1,fastq_2
+NA12878,NA12878,L001,/home/edgealienlin/sarek-giab-benchmark/reads/NA12878_chr20_R1.fastq.gz,/home/edgealienlin/sarek-giab-benchmark/reads/NA12878_chr20_R2.fastq.gz

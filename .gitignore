@@ -1,3 +1,6 @@
 work/
 results_*/
 .nextflow*
+ref/
+truth/
+reads/
