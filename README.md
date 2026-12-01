@@ -37,3 +37,21 @@ Inputs as built:
 Known trade-off: aligning to chr20 alone forces some reads that belong elsewhere in the genome
 onto chr20, which adds false positives a whole-genome run would avoid. Accepted to keep the run
 laptop-sized; noted when interpreting precision.
+
+## Hands-on alignment check (before running sarek)
+
+Aligned a 1 Mb slice by hand (chr20:35,000,000-36,000,000) with bwa mem -> samtools fixmate -> sort -> markdup,
+to understand each preprocessing step sarek automates.
+
+| Metric | Value |
+| --- | --- |
+| Read pairs | 126555 |
+| Mapped | 99.89% |
+| Properly paired | 99.73% |
+| Duplicates | 26274 reads (10.4%) |
+| MAPQ 0 (ambiguous placement) | 485 reads (0.2%) |
+
+Lesson: my first slice, chr20:30-31 Mb, sits beside the centromere. The GIAB truth set has zero
+variants there because it is excluded from the high-confidence regions; it is repetitive sequence
+where short reads cannot be placed uniquely. Choosing benchmark regions inside the high-confidence
+BED matters.
