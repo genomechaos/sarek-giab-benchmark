@@ -55,3 +55,36 @@ Lesson: my first slice, chr20:30-31 Mb, sits beside the centromere. The GIAB tru
 variants there because it is excluded from the high-confidence regions; it is repetitive sequence
 where short reads cannot be placed uniquely. Choosing benchmark regions inside the high-confidence
 BED matters.
+
+## Full chr20 run (sarek 3.12.0)
+
+Run with `-params-file params_chr20.yaml` and `-c local.config`: chr20-only reference, dbSNP 146 and
+Mills indels for BQSR, callers HaplotypeCaller, DeepVariant and FreeBayes. Note: on Nextflow 26, boolean
+flags given on the command line (`--save_reference`) arrived as strings and failed sarek's parameter
+validation; moving all parameters into a YAML params file fixed it and records exactly what was run.
+
+### Raw call counts (before benchmarking)
+
+| Caller | Raw records | Passing calls | SNPs | Indels | MNP / complex |
+| --- | --- | --- | --- | --- | --- |
+| DeepVariant | 187,265 | 106,778 | 87,222 | 19,685 | |
+| HaplotypeCaller | 134,709 | 132,460 | 111,746 | 20,832 | |
+| FreeBayes | 182,654 | 115,838 | 94,596 | 16,217 | 5,342 |
+| GIAB HG001 truth (high-confidence regions only) | | 82,818 | | | |
+
+Counts are for passing calls; FreeBayes SNP + indel + complex slightly exceeds its total because
+multi-allelic records are counted in more than one class.
+
+What these counts show before any benchmarking:
+
+- **Each caller filters differently.** DeepVariant labels rejected candidates `RefCall` in the FILTER
+  column; sarek's FreeBayes filter removes failing records entirely (182,654 -> 115,838, about 37%
+  dropped) and leaves `.` in FILTER; HaplotypeCaller's hard filters let almost everything pass
+  (132,460 of 134,709).
+- **HaplotypeCaller calls ~24,500 more SNPs than DeepVariant.** Likely false positives from light
+  filtering, plus reads from elsewhere in the genome forced onto chr20 by the chr20-only reference.
+  To be tested with hap.py.
+- **Raw counts are not comparable across callers.** FreeBayes reports some nearby changes as single
+  complex records, and every caller calls the whole chromosome while the truth set covers only the
+  high-confidence regions. Benchmarking uses hap.py with `--engine vcfeval` (representation-aware
+  matching) restricted to the high-confidence BED.
