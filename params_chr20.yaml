@@ -1,0 +1,12 @@
+input: samplesheet.csv
+outdir: results_chr20
+igenomes_ignore: true
+save_reference: true
+fasta: ref/chr20.fa
+fasta_fai: ref/chr20.fa.fai
+intervals: ref/chr20.bed
+dbsnp: ref/dbsnp_146.chr20.vcf.gz
+dbsnp_tbi: ref/dbsnp_146.chr20.vcf.gz.tbi
+known_indels: ref/mills_indels.chr20.vcf.gz
+known_indels_tbi: ref/mills_indels.chr20.vcf.gz.tbi
+tools: haplotypecaller,deepvariant,freebayes
