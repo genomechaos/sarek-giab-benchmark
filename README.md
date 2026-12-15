@@ -58,6 +58,8 @@ BED matters.
 
 ## Full chr20 run (sarek 3.12.0)
 
+Wall-clock runtime: 3h 27m 27s on a 16 GB laptop (WSL2, 8 CPUs, 10 GB cap), 8.6M read pairs, all three callers.
+
 Run with `-params-file params_chr20.yaml` and `-c local.config`: chr20-only reference, dbSNP 146 and
 Mills indels for BQSR, callers HaplotypeCaller, DeepVariant and FreeBayes. Note: on Nextflow 26, boolean
 flags given on the command line (`--save_reference`) arrived as strings and failed sarek's parameter
