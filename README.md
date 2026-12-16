@@ -90,3 +90,36 @@ What these counts show before any benchmarking:
   complex records, and every caller calls the whole chromosome while the truth set covers only the
   high-confidence regions. Benchmarking uses hap.py with `--engine vcfeval` (representation-aware
   matching) restricted to the high-confidence BED.
+
+## Benchmark results: hap.py vs GIAB HG001 v4.2.1 (chr20, high-confidence regions)
+
+Scored with hap.py v0.3.12 using `--engine=vcfeval` (representation-aware matching), restricted to the
+GIAB high-confidence BED. PASS calls only, so each caller's own filtering is applied. Reproduce with
+`scripts/run_happy.sh`.
+
+| Caller | Type | Recall | Precision | F1 | TP | FN | FP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DeepVariant | SNP | 0.9957 | 0.9980 | **0.9969** | 68,877 | 298 | 136 |
+| DeepVariant | Indel | 0.9947 | 0.9970 | **0.9958** | 9,921 | 53 | 31 |
+| HaplotypeCaller | SNP | 0.9951 | 0.9885 | 0.9918 | 68,838 | 337 | 799 |
+| HaplotypeCaller | Indel | 0.9913 | 0.9938 | 0.9925 | 9,887 | 87 | 64 |
+| FreeBayes | SNP | 0.9910 | 0.9942 | 0.9926 | 68,550 | 625 | 397 |
+| FreeBayes | Indel | 0.9437 | 0.9802 | 0.9616 | 9,412 | 562 | 196 |
+
+### Findings
+
+1. **DeepVariant led on both SNPs and indels** (F1 0.9969 and 0.9958), with the fewest errors of
+   every kind.
+2. **HaplotypeCaller's weakness is SNP precision.** Recall matched DeepVariant, but it made 799
+   false-positive SNPs, about 6x DeepVariant's 136, under light hard filtering.
+3. **Raw call counts overstated that gap.** HaplotypeCaller made ~24,500 more SNP calls than
+   DeepVariant overall, yet only 799 were false positives inside the high-confidence regions. Most
+   of its extra calls fall outside the regions GIAB can score (repeats, segmental duplications,
+   and reads forced onto chr20 by the chr20-only reference).
+4. **FreeBayes's weakness is indel recall** (0.9437): it missed 562 true indels, more than 10x
+   DeepVariant's 53, even with vcfeval matching its complex multi-base records fairly. hap.py
+   flagged 16,310 FreeBayes records with more than one base of reference padding, its complex
+   representation, which simple position matching would have scored unfairly.
+
+Next: error analysis in IGV on HaplotypeCaller's false-positive SNPs and FreeBayes's missed indels,
+classified by context (homopolymer, low complexity, low coverage, alignment artifact).
