@@ -6,3 +6,7 @@ truth/
 reads/
 handson/
 run_chr20.log
+.venv/
+errors/*.bam
+errors/*.bai
+errors/*.regions

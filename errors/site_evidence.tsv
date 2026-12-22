@@ -1,0 +1,21 @@
+set	position	change	depth	alt_reads	alt_fwd	alt_rev	alt_frac	mapq0_pct	mean_mapq	softclip_pct	context	suggested_cause
+HC false-positive SNP	chr20:26096799	G>A	44	9	0	9	0.2	0	60.0	5	non_repetitive	strand bias; low allele fraction
+HC false-positive SNP	chr20:25896295	G>C	39	12	3	9	0.31	3	51.8	0	non_repetitive	unclear: check in IGV
+HC false-positive SNP	chr20:43816863	A>C	22	4	0	4	0.18	0	46.3	0	non_repetitive	mis-mapping (low MAPQ); strand bias; low allele fraction
+HC false-positive SNP	chr20:12587375	G>A	36	7	1	6	0.19	0	37.9	0	non_repetitive	mis-mapping (low MAPQ); low allele fraction
+HC false-positive SNP	chr20:35717915	G>T	40	0	0	0	0.0	0	55.3	17	non_repetitive	unclear: check in IGV
+HC false-positive SNP	chr20:25899868	G>T	39	7	3	4	0.18	0	51.6	3	non_repetitive	low allele fraction
+HC false-positive SNP	chr20:43816916	T>C	22	5	5	0	0.23	0	43.6	0	non_repetitive	mis-mapping (low MAPQ); strand bias; low allele fraction
+HC false-positive SNP	chr20:26078253	A>C	22	8	8	0	0.36	0	48.1	0	tandem_repeat	mis-mapping (low MAPQ); strand bias; tandem repeat
+HC false-positive SNP	chr20:34222798	C>A	49	8	8	0	0.16	2	46.6	22	non_repetitive	mis-mapping (low MAPQ); soft-clipped reads; strand bias; low allele fraction
+HC false-positive SNP	chr20:25899028	T>G	35	5	2	3	0.14	0	55.1	0	non_repetitive	low allele fraction
+FreeBayes missed indel	chr20:6209451	T>TTTC	25	6	4	2	0.24	0	60.0	16	tandem_repeat	low allele fraction; tandem repeat
+FreeBayes missed indel	chr20:17097603	GCTTAAATAGTCA>G	24	5	3	2	0.21	0	60.0	0	non_repetitive	low allele fraction
+FreeBayes missed indel	chr20:25683229	AATC>A,AATCATCATC	31	18	7	11	0.58	0	60.0	6	tandem_repeat	tandem repeat
+FreeBayes missed indel	chr20:13984019	CT>C	26	19	11	8	0.73	0	60.0	8	homopolymer	homopolymer
+FreeBayes missed indel	chr20:17262467	G>GA	25	7	5	2	0.28	0	60.0	8	homopolymer	homopolymer
+FreeBayes missed indel	chr20:62207051	T>TTATATATA	21	4	3	1	0.19	0	60.0	14	homopolymer	low allele fraction; homopolymer
+FreeBayes missed indel	chr20:57938867	G>GGTCCCTGTGACTGGC	26	7	4	3	0.27	0	60.0	12	non_repetitive	unclear: check in IGV
+FreeBayes missed indel	chr20:61848515	T>TTATTG	40	8	5	3	0.2	0	60.0	5	homopolymer	low allele fraction; homopolymer
+FreeBayes missed indel	chr20:63794819	C>CCACAAGACACACCGCTGTT	26	6	2	4	0.23	0	60.0	8	non_repetitive	low allele fraction
+FreeBayes missed indel	chr20:61964299	TGCCATATTC>T	34	6	2	4	0.18	0	60.0	6	non_repetitive	low allele fraction

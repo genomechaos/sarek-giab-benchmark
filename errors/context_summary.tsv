@@ -1,0 +1,5 @@
+set	homopolymer	non_repetitive	tandem_repeat	n
+fb_fn_indel	31.0	24.6	44.5	562
+fb_tp_indel	45.7	33.7	20.6	1000
+hc_fp_snp	3.0	88.7	8.3	799
+hc_tp_snp	4.8	87.5	7.7	1000

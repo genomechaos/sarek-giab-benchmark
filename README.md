@@ -123,3 +123,71 @@ GIAB high-confidence BED. PASS calls only, so each caller's own filtering is app
 
 Next: error analysis in IGV on HaplotypeCaller's false-positive SNPs and FreeBayes's missed indels,
 classified by context (homopolymer, low complexity, low coverage, alignment artifact).
+## Error analysis: why the callers failed where they did
+
+Method: pulled every error from hap.py's annotated output (HaplotypeCaller false-positive SNPs,
+FreeBayes missed indels, DeepVariant false-positive SNPs) plus 1,000 random correct calls of each
+type as a baseline; classified each by reference sequence context (`scripts/annotate_context.py`);
+compared GATK annotations between false and true positives; measured read-level evidence at 20
+sampled sites (`scripts/site_evidence.py`) and confirmed a subset visually in IGV.
+
+### HaplotypeCaller false-positive SNPs: mis-mapping, concentrated in one region
+
+| Evidence | False positives | True positives |
+| --- | --- | --- |
+| In the 25.0-26.5 Mb pericentromeric window | **57.1%** (456 of 799) | 0.2% |
+| Non-repetitive sequence context | 88.7% | 87.5% |
+| Median QD (quality by depth) | 5.0 | 16.1 |
+| Median FS (strand bias) | 5.7 | 0.0 |
+| Median MQ (mapping quality) | 54.2 | 60.0 |
+| Median depth | 38 | 33 |
+
+- Sequence context does not explain the errors; read placement does. False positives have weaker
+  evidence, strand bias and lower mapping quality, and more than half sit in a 1.5 Mb window beside
+  the chr20 centromere (about 2% of the chromosome). At the sampled sites, alt reads were often all
+  on one strand and mean MAPQ was 38-48. This is the signature of reads from paralogous sequence
+  mapping to the wrong place, likely worsened by the chr20-only reference.
+- All median annotation values sit above GATK's default hard-filter cutoffs (QD < 2, FS > 60,
+  MQ < 40), so the filters kept them.
+- **DeepVariant sees the same region but handles it far better:** 25 of its 136 false-positive SNPs
+  (18.4%) fall in the same window, against 456 for HaplotypeCaller, about 18x fewer. The region is
+  hard for every caller; DeepVariant largely recognizes the mis-mapped reads as noise.
+
+**Filter trade-off.** Tighter thresholds raise precision but cost more true SNPs than they remove
+false ones (true SNPs outnumber false positives about 86 to 1):
+
+| Rule | FPs removed | True SNPs lost (est.) | Est. F1 |
+| --- | --- | --- | --- |
+| Current filters | | | 0.9918 |
+| QD < 6 | 57.8% | ~620 | 0.9906 |
+| MQ < 58 | 82.8% | ~826 | 0.9905 |
+| QD < 6 or MQ < 58 | 94.4% | ~1,446 | 0.9866 |
+
+True-positive losses are estimated from a 1,000-site sample (about +/-0.7 percentage points).
+Handling the pericentromeric window would remove more false positives than any threshold, at
+almost no cost; DeepVariant reaches higher precision and recall together because it learns from
+all the evidence jointly rather than cutting one annotation at a time.
+
+### FreeBayes missed indels: long and repeat-embedded, hidden in the alignments
+
+| Evidence | Missed indels | Correctly called indels |
+| --- | --- | --- |
+| Indel length 5 bp or longer | **43.4%** (244 of 562) | 13.5% |
+| In a tandem repeat (2-4 bp unit) | **44.5%** | 20.6% |
+| In a homopolymer | 31.0% | 45.7% |
+
+- The hypothesis that homopolymers were FreeBayes's weak spot was wrong; homopolymer indels are
+  under-represented among its misses. The enrichment is in long indels and tandem repeats.
+- At every sampled site the indel was supported by reads (4-19 reads, MAPQ 60), but at an
+  apparent allele fraction of about 0.2 instead of the expected 0.5: aligners often soft-clip or
+  mismatch reads carrying a long indel instead of writing the indel. HaplotypeCaller and
+  DeepVariant recover these reads through local reassembly; FreeBayes calls from the alignments as
+  given.
+
+### Limitations
+
+- Context labels are heuristic (12 bp flanks; homopolymer checked before tandem repeat, so some
+  repeat-unit insertions near a homopolymer are labeled homopolymer).
+- The chr20-only reference likely inflates false positives in paralogous regions; a whole-genome
+  run with decoys would test how much.
+- Single sample (HG001) at ~40x; results may differ for other samples and depths.
