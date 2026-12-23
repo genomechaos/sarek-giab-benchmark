@@ -10,3 +10,9 @@ run_chr20.log
 errors/*.bam
 errors/*.bai
 errors/*.regions
+happy/
+errors/*.tsv
+!errors/context_summary.tsv
+!errors/site_evidence.tsv
+!errors/hc_annotations.tsv
+errors/sites.bed
