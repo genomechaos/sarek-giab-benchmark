@@ -3,6 +3,40 @@
 Benchmarking germline variant callers (HaplotypeCaller, DeepVariant, FreeBayes) with
 nf-core/sarek 3.12.0 on GIAB HG001 (NA12878), chromosome 20, GRCh38, scored with hap.py.
 
+
+## At a glance
+
+Germline variant calling on GIAB HG001 (NA12878), chr20, 30x+ WGS, run end to end with
+nf-core/sarek 3.12.0 on a 16 GB laptop, then benchmarked against the GIAB v4.2.1 truth set with
+hap.py and taken apart site by site to explain each caller's errors.
+
+| Caller | SNP F1 | Indel F1 | Main weakness found |
+| --- | --- | --- | --- |
+| **DeepVariant** | **0.9969** | **0.9958** | Fewest errors of every kind |
+| HaplotypeCaller | 0.9918 | 0.9925 | 799 false-positive SNPs (6x DeepVariant) |
+| FreeBayes | 0.9926 | 0.9616 | 562 missed indels (10x DeepVariant) |
+
+![False negatives and false positives by caller](figures/errors_by_caller.png)
+
+**Key findings**
+
+1. **57% of HaplotypeCaller's false-positive SNPs come from one 1.5 Mb region** beside the chr20
+   centromere (about 2% of the chromosome): low mapping quality and strand-biased reads, consistent
+   with mis-mapping from paralogous sequence. DeepVariant sees the same reads but makes 18x fewer
+   errors there.
+2. **Tighter hard filters don't fix it.** Thresholds on QD or MQ removed up to 94% of the false
+   positives but lost more true SNPs than they saved, lowering F1.
+3. **FreeBayes misses long and repeat-embedded indels** (43% of its misses are 5 bp or longer, vs
+   14% of its correct calls). Aligners under-represent these reads; callers that reassemble locally
+   recover them. My initial hypothesis, homopolymers, was wrong.
+
+**Stack:** Nextflow, nf-core/sarek, Docker, BWA, GATK4, DeepVariant, FreeBayes, samtools/bcftools,
+hap.py with vcfeval, Python (pandas, matplotlib), IGV.
+
+**Reproduce:** `params_chr20.yaml` (pipeline inputs), `local.config` (resource caps),
+`scripts/run_happy.sh` (benchmark), `scripts/annotate_context.py` and `scripts/site_evidence.py`
+(error analysis), `scripts/plot_errors.py` (figure).
+
 ## Setup notes: problems hit and how they were solved
 
 Environment: Windows laptop, WSL2 Ubuntu, 16 GB RAM (12 GB given to WSL), Docker inside WSL,
